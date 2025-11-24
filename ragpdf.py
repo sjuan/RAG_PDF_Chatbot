@@ -54,6 +54,15 @@ def check_api_key():
         return False
     return True
 
+# Function to clear API key
+def clear_api_key():
+    """Clear the OpenAI API key from the session."""
+    global session_api_key
+    session_api_key = None
+    if "OPENAI_API_KEY" in os.environ:
+        del os.environ["OPENAI_API_KEY"]
+    return "✅ API key cleared successfully!", ""  # Return empty string for input field
+
 
 
 # Step1: process pdf and create FAISS index
@@ -344,7 +353,9 @@ with gr.Blocks() as rag_ui:
                 info="⚠️ Session-only: Your API key is stored in memory for this session only and will be cleared when you close the app or refresh the page."
             )
         with gr.Column(scale=1):
-            api_key_button = gr.Button("Set API Key", variant="secondary")
+            with gr.Row():
+                api_key_button = gr.Button("Set API Key", variant="secondary")
+                clear_key_button = gr.Button("Clear Key", variant="stop")
             api_key_status = gr.Textbox(label="API Key Status", interactive=False, lines=1)
 
     gr.Markdown("---")
@@ -372,6 +383,12 @@ with gr.Blocks() as rag_ui:
         fn=set_api_key,
         inputs=[api_key_input],
         outputs=[api_key_status]
+    )
+    
+    clear_key_button.click(
+        fn=clear_api_key,
+        inputs=[],
+        outputs=[api_key_status, api_key_input]
     )
 
     process_button.click(
